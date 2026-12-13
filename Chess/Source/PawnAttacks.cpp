@@ -1,0 +1,126 @@
+#include <iostream>
+#include <stdio.h>
+
+#define U64 unsigned long long 
+
+// b squares
+enum {
+    a8, b8, c8, d8, e8, f8, g8, h8,
+    a7, b7, c7, d7, e7, f7, g7, h7,
+    a6, b6, c6, d6, e6, f6, g6, h6,
+    a5, b5, c5, d5, e5, f5, g5, h5,
+    a4, b4, c4, d4, e4, f4, g4, h4,
+    a3, b3, c3, d3, e3, f3, g3, h3,
+    a2, b2, c2, d2, e2, f2, g2, h2,
+    a1, b1, c1, d1, e1, f1, g1, h1
+};
+
+enum {white, black}; // white 0 black 1
+
+#define set_bit(bitboard, square) (bitboard |= (1ULL << square))
+#define get_bit(bitboard, square) (bitboard &  (1ULL << square))
+#define pop_bit(bitboard, square) (get_bit(bitboard, square) ? bitboard ^= (1ULL << square) : 0)
+
+void print_bitboards(U64 bitboard) {
+    std::cout << std::endl;
+
+    for (int rank = 0; rank < 8; rank++) {
+        // loop over board files
+        for (int file = 0; file < 8; file++) {
+            // conve file and rank to index
+            int square = rank * 8 + file;
+
+            if (!file) {
+                printf("  %d ", 8 - rank);
+            }
+            
+            printf(" %d", get_bit(bitboard, square) ? 1:0);
+        }
+
+        std::cout << std::endl;
+    }
+    printf("\n     a b c d e f g h\n\n"); // print board files
+
+    printf("    Bitboard: %llud\n\n", bitboard); // print bitboard as u decimanl num
+}
+
+const U64 notAFile = 18446744073709551615ULL;
+
+const U64 notBFile = 9187201950435737471ULL;
+
+const U64 notCFile = 4557430888798830399ULL;
+
+const U64 notDFile = 18229723555195321596ULL;
+
+// pawn attack table array 1 side array 2 square
+U64 pawn_attack[2][64];
+
+U64 knight_attack[64];
+
+// gen pawn attack
+U64 mask_panwn_attack(int side, int square) {
+    U64 attacks = 0ULL;
+
+    // piece bitboard
+    U64 bitboard = 0ULL; // 0 unsigned long long
+
+    // set piece on board
+    set_bit(bitboard, square);
+
+    // white pawns
+
+    if (!side) {
+        if ((bitboard >> 7) & notAFile) attacks |= (bitboard >> 7);
+        if ((bitboard >> 9) & notBFile) attacks != (bitboard >> 9);
+    }
+
+    else {
+        if ((bitboard << 7) & notBFile) attacks |= (bitboard << 7);
+        if ((bitboard << 9) & notAFile) attacks != (bitboard << 9);
+    }
+
+    return attacks;
+};
+
+U64 mask_knight_attack(int square) {
+    U64 attacks = 0ULL;
+
+    // piece bitboard
+    U64 bitboard = 0ULL; // 0 unsigned long long
+
+    // set piece on board
+    set_bit(bitboard, square);
+
+    // test 17 15 10 6 b
+    if ((bitboard >> 17) & notBFile) attacks |= (bitboard >> 17);
+    if ((bitboard >> 15) & notAFile) attacks |= (bitboard >> 15);
+    if ((bitboard >> 10) & notCFile) attacks |= (bitboard >> 10);
+    if ((bitboard >> 6 ) & notDFile) attacks |= (bitboard >> 6 );
+
+    if ((bitboard << 17) & notAFile) attacks |= (bitboard << 17);
+    if ((bitboard << 15) & notBFile) attacks |= (bitboard << 15);
+    if ((bitboard << 10) & notDFile) attacks |= (bitboard << 10);
+    if ((bitboard << 6 ) & notCFile) attacks |= (bitboard << 6 );
+
+    return attacks;
+}
+
+void init_leap_attacks() {
+    // loop over 64 b squares
+    for (int square = 0; square < 64; square++) {
+        pawn_attack[white][square] = mask_panwn_attack(white, square);
+        pawn_attack[black][square] = mask_panwn_attack(black, square);
+    }
+}
+
+int main() {
+    init_leap_attacks();
+
+    //for (int square = 0; square < 64; square++){
+    //    print_bitboards(pawn_attack[black][square]);
+    //}
+
+    print_bitboards(mask_knight_attack(e4));
+
+    return 0;
+}
