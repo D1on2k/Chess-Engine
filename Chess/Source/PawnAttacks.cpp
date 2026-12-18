@@ -44,7 +44,8 @@ void print_bitboards(U64 bitboard) {
     printf("    Bitboard: %llud\n\n", bitboard); // print bitboard as u decimanl num
 }
 
-const U64 notAFile = 18446744073709551615ULL;
+const U64 notAFile = 18374403900871474942ULL;
+//const U64 notAFile = 18446744073709551615ULL;
 
 const U64 notBFile = 9187201950435737471ULL;
 
@@ -56,6 +57,8 @@ const U64 notDFile = 18229723555195321596ULL;
 U64 pawn_attack[2][64];
 
 U64 knight_attack[64];
+
+U64 king_attack[64];
 
 // gen pawn attack
 U64 mask_panwn_attack(int side, int square) {
@@ -71,12 +74,12 @@ U64 mask_panwn_attack(int side, int square) {
 
     if (!side) {
         if ((bitboard >> 7) & notAFile) attacks |= (bitboard >> 7);
-        if ((bitboard >> 9) & notBFile) attacks != (bitboard >> 9);
+        if ((bitboard >> 9) & notBFile) attacks |= (bitboard >> 9);
     }
 
     else {
         if ((bitboard << 7) & notBFile) attacks |= (bitboard << 7);
-        if ((bitboard << 9) & notAFile) attacks != (bitboard << 9);
+        if ((bitboard << 9) & notAFile) attacks |= (bitboard << 9);
     }
 
     return attacks;
@@ -105,22 +108,46 @@ U64 mask_knight_attack(int square) {
     return attacks;
 }
 
+U64 mask_king_attack(int square) {
+    U64 attacks = 0ULL;
+
+    // piece bitboard
+    U64 bitboard = 0ULL; // 0 unsigned long long
+
+    // set piece on board
+    set_bit(bitboard, square);
+
+    if (bitboard >> 8) attacks |= (bitboard >> 8);
+    if ((bitboard >> 9) & notBFile) attacks |= (bitboard >> 9); // do 7 next
+    if ((bitboard >> 7) & notAFile) attacks |= (bitboard >> 7);
+    if ((bitboard >> 1) & notBFile) attacks |= (bitboard >> 1);
+
+    if (bitboard << 8) attacks |= (bitboard << 8);
+    if ((bitboard << 9) & notAFile) attacks |= (bitboard << 9); // do 7 next
+    if ((bitboard << 7) & notBFile) attacks |= (bitboard << 7);
+    if ((bitboard << 1) & notAFile) attacks |= (bitboard << 1);
+
+    return attacks;
+}
+
 void init_leap_attacks() {
     // loop over 64 b squares
     for (int square = 0; square < 64; square++) {
         pawn_attack[white][square] = mask_panwn_attack(white, square);
         pawn_attack[black][square] = mask_panwn_attack(black, square);
+
+        knight_attack[square] = mask_knight_attack(square);
+
+        king_attack[square] = mask_king_attack(square);
     }
 }
 
 int main() {
     init_leap_attacks();
 
-    //for (int square = 0; square < 64; square++){
-    //    print_bitboards(pawn_attack[black][square]);
-    //}
-
-    print_bitboards(mask_knight_attack(e4));
+    for (int square = 0; square < 64; square++){
+        print_bitboards(king_attack[square]);
+    }
 
     return 0;
 }
