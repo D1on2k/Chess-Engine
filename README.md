@@ -13,4 +13,4 @@
 
 ## Bugs
 
-None yet
+None yet except the bishops or the rooks may not reach the last square that is something i will fix soon
