@@ -3,7 +3,7 @@
 ## Progressive stage (early):
 
 - Implimented Bitboard System
-- Attack features for knight and pawn 
+- Attack features for knight, bishops, king, rook and pawn 
 
 ## Plans
 
