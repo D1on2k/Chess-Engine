@@ -130,6 +130,108 @@ U64 mask_king_attack(int square) {
     return attacks;
 }
 
+U64 mask_bishop_attack(int square) {
+    U64 attacks = 0ULL;
+
+    // init files and ranks
+    int r, f;
+
+    // init target rank and file
+    int trgt = square / 8;
+    int trgf = square % 8;
+
+    for (r = trgt + 1, f = trgf + 1; r <= 6 && f <= 6; r++, f++) {
+        attacks |= (1ULL << (r * 8 + f));
+    }
+    
+    for (r = trgt - 1, f = trgf + 1; r >= 1 && f <= 6; r--, f++) {
+        attacks |= (1ULL << (r * 8 + f));
+    }
+
+    for (r = trgt + 1, f = trgf - 1; r <= 6 && f >= 1; r++, f--) {
+        attacks |= (1ULL << (r * 8 + f));
+    }
+    
+    for (r = trgt - 1, f = trgf - 1; r >= 1 && f >= 1; r--, f--) {
+        attacks |= (1ULL << (r * 8 + f));
+    }
+
+    
+    return attacks;
+}
+
+// gen bishpo attacsk on the fly
+U64 bishop_attack_fly(int square, U64 block) {
+    U64 attacks = 0ULL;
+
+    // init files and ranks
+    int r, f;
+
+    // init target rank and file
+    int trgt = square / 8;
+    int trgf = square % 8;
+
+    for (r = trgt + 1, f = trgf + 1; r <= 7 && f <= 7; r++, f++) {
+        attacks |= (1ULL << (r * 8 + f));
+
+        if ((1ULL << (r * 8 + f)) & block) 
+            break;
+    }
+    
+    for (r = trgt - 1, f = trgf + 1; r >= 1 && f <= 7; r--, f++) {
+        attacks |= (1ULL << (r * 8 + f));
+
+        if ((1ULL << (r * 8 + f)) & block) 
+            break;
+    }
+
+    for (r = trgt + 1, f = trgf - 1; r <= 7 && f >= 0; r++, f--) {
+        attacks |= (1ULL << (r * 8 + f));
+        
+        if ((1ULL << (r * 8 + f)) & block) 
+            break;
+    }
+    
+    for (r = trgt - 1, f = trgf - 1; r >= 0 && f >= 0; r--, f--) {
+        attacks |= (1ULL << (r * 8 + f));
+        
+        if ((1ULL << (r * 8 + f)) & block) 
+            break;
+    }
+
+    
+    return attacks;
+}
+
+U64 mask_rook_attack(int square) {
+    U64 attacks = 0ULL;
+
+    // init files and ranks
+    int r, f;
+
+    // init target rank and file
+    int trgt = square / 8;
+    int trgf = square % 8;
+
+    for (r = trgt + 1; r <= 6; r++) {
+        attacks |= (1ULL << (r * 8 + trgf));
+    }
+    
+    for (r = trgt - 1; r >= 1; r--) {
+        attacks |= (1ULL << (r * 8 + trgf));
+    }
+    
+    for (f = trgf + 1; f <= 6; f++) {
+        attacks |= (1ULL << (trgt * 8 + f));
+    }
+    
+    for (f = trgf - 1; f >= 1; f--) {
+        attacks |= (1ULL << (trgt * 8 + f));
+    }
+
+    return attacks;
+}
+
 void init_leap_attacks() {
     // loop over 64 b squares
     for (int square = 0; square < 64; square++) {
@@ -145,9 +247,21 @@ void init_leap_attacks() {
 int main() {
     init_leap_attacks();
 
-    for (int square = 0; square < 64; square++){
-        print_bitboards(king_attack[square]);
-    }
+    //for (int square = 0; square < 64; square++){
+    //    print_bitboards(mask_rook_attack(square));
+    //}
+    
+    // init occupation bbord
+    U64 block = 0ULL;
+
+    set_bit(block, b6);
+    set_bit(block, g7);
+    set_bit(block, e3);
+    set_bit(block, b2);
+
+    print_bitboards(block);
+    
+    print_bitboards(bishop_attack_fly(d4, block));
 
     return 0;
 }
