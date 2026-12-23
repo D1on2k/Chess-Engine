@@ -17,9 +17,40 @@ enum {
 
 enum {white, black}; // white 0 black 1
 
+const char * square2Coords[] = {
+    "a8", "b8", "c8", "d8", "e8", "f8", "g8", "h8",
+    "a7", "b7", "c7", "d7", "e7", "f7", "g7", "h7",
+    "a6", "b6", "c6", "d6", "e6", "f6", "g6", "h6",
+    "a5", "b5", "c5", "d5", "e5", "f5", "g5", "h5",
+    "a4", "b4", "c4", "d4", "e4", "f4", "g4", "h4",
+    "a3", "b3", "c3", "d3", "e3", "f3", "g3", "h3",
+    "a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2",
+    "a1", "b1", "c1", "d1", "e1", "f1", "g1", "h1"
+};
+
 #define set_bit(bitboard, square) (bitboard |= (1ULL << square))
 #define get_bit(bitboard, square) (bitboard &  (1ULL << square))
 #define pop_bit(bitboard, square) (get_bit(bitboard, square) ? bitboard ^= (1ULL << square) : 0)
+
+// count bits in the bitboard
+#define count_bits(bitboard) __builtin_popcountll(bitboard)
+#define get_lsb_index(bitboard) __builtin_ctzll(bitboard) // least significant 1st bit index so i dont forget
+
+/* could use the kernighan algorithm but the compilers function offers compiler optimization and is way faster for my case
+static inline int bit_count(U64 bitboard) {
+    int count = 0;
+
+    while (bitboard) {
+        count++;
+
+        bitboard &= bitboard - 1;
+    }
+
+    return count;
+}
+*/
+
+
 
 void print_bitboards(U64 bitboard) {
     std::cout << std::endl;
@@ -232,6 +263,48 @@ U64 mask_rook_attack(int square) {
     return attacks;
 }
 
+U64 rook_attack_fly(int square, U64 block) {
+    U64 attacks = 0ULL;
+
+    // init files and ranks
+    int r, f;
+
+    // init target rank and file
+    int trgt = square / 8;
+    int trgf = square % 8;
+
+    for (r = trgt + 1; r <= 7; r++) {
+        attacks |= (1ULL << (r * 8 + trgf));
+        
+        if ((1ULL << (r * 8 + trgf)) & block)
+            break;
+    }
+    
+    for (r = trgt - 1; r >= 0; r--) {
+        attacks |= (1ULL << (r * 8 + trgf));
+
+        if ((1ULL << (r * 8 + trgf)) & block)
+            break;
+    }
+    
+    for (f = trgf + 1; f <= 7; f++) {
+        attacks |= (1ULL << (trgt * 8 + f));
+
+        if ((1ULL << (trgt * 8 + f)) & block)
+            break;
+    }
+    
+    for (f = trgf - 1; f >= 0; f--) {
+        attacks |= (1ULL << (trgt * 8 + f));
+
+        if ((1ULL << (trgt * 8 + f)) & block) {
+            break;
+        }
+    }
+
+    return attacks;
+}
+
 void init_leap_attacks() {
     // loop over 64 b squares
     for (int square = 0; square < 64; square++) {
@@ -244,24 +317,31 @@ void init_leap_attacks() {
     }
 }
 
+U64 set_occupancy(int index, int bits_in_mask, U64 attack_mask) {
+    U64 occupancy = 0ULL;
+
+    for (int count = 0; count < bits_in_mask; count++) {
+        int square = get_lsb_index(attack_mask);
+        
+        pop_bit(attack_mask, square);
+
+        if (index & (1 << count))
+            occupancy |= (1ULL << square);
+    }
+
+    return occupancy;
+}
+
 int main() {
     init_leap_attacks();
 
-    //for (int square = 0; square < 64; square++){
-    //    print_bitboards(mask_rook_attack(square));
-    //}
-    
-    // init occupation bbord
-    U64 block = 0ULL;
+    U64 attack_mask = mask_bishop_attack(d4);
 
-    set_bit(block, b6);
-    set_bit(block, g7);
-    set_bit(block, e3);
-    set_bit(block, b2);
-
-    print_bitboards(block);
-    
-    print_bitboards(bishop_attack_fly(d4, block));
+    for (int index = 0; index < 100; index++){
+        print_bitboards(set_occupancy(index, count_bits(attack_mask), attack_mask));
+        
+        getchar();
+    }
 
     return 0;
 }
