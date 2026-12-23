@@ -13,4 +13,4 @@
 
 ## Bugs
 
-None yet except the bishops or the rooks may not reach the last square that is something i will fix soon
+None yet except the bishops or the rooks may not reach the last square that is an offset setting i have added that i will fix later
